@@ -13,6 +13,10 @@ Dados: `dados/edital.js` (DISCIPLINAS, GRUPOS, PLANO), `dados/aulas.js` (AULAS) 
 
 Fontes tipográficas: Nunito, Patrick Hand e JetBrains Mono (licença SIL OFL, em `fontes/`).
 
+## Tela acesa
+
+O botão **Tela acesa** no cabeçalho impede que o iPad ou o celular apague e bloqueie a tela sozinho enquanto o caderno está aberto (vem ligado). A tela só bloqueia quando você aperta o botão de bloquear do aparelho, sai do caderno ou desliga a opção. A escolha fica salva só no aparelho. Usa a Screen Wake Lock API e, onde ela não funciona (app na tela de início antes do iOS 18.4, arquivo aberto direto no aparelho), um vídeo mudo e invisível em repetição (`js/telaacesa.js`). O Safari só liga depois do primeiro toque na página.
+
 ## Progresso online (Supabase)
 
 Com `js/config.js` vazio, o caderno salva só no aparelho (localStorage). Preenchido, aparece o botão **☁ Entrar** no topo: com e-mail e senha, o progresso é salvo na nuvem e somado entre aparelhos. O aparelho continua guardando uma cópia, então funciona sem internet e sincroniza quando a conexão volta.
