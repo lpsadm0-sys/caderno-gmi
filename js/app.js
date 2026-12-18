@@ -1,6 +1,6 @@
 // PROVA: troque null pela data quando o edital sair, ex.: new Date(2027,3,11) (mês começa em 0).
 const CHAVE="gmi-v1", PROVA=null, INTERVALOS=[3,7,14,21], DESCANSO=3;
-const vazio=()=>({r:{},log:[],dias:{},contest:{},sim:[],tema:"dia",anim:null,perfil:null,plan:null,anot:{},visto:null,lei:{}});
+const vazio=()=>({r:{},log:[],dias:{},contest:{},sim:[],tema:"dia",anim:null,perfil:null,plan:null,anot:{},visto:null,lei:{},lido:{}});
 let S=vazio(), semGravar=false;
 try{S=Object.assign(vazio(),JSON.parse(localStorage.getItem(CHAVE)||"{}"))}catch(e){semGravar=true}
 const salvar=()=>{S.em=Date.now();try{localStorage.setItem(CHAVE,JSON.stringify(S))}catch(e){semGravar=true}if(window.Nuvem)Nuvem.mudou()};
@@ -150,8 +150,8 @@ function htmlAula(t){const a=AULAS[t];if(!a)return `<p>${esc(Guia.fala("semaula"
   return a.p.map(([h,x])=>`<h2>${esc(h)}</h2><p>${esc(x)}</p>`).join("")+`<section class="nota verde"><h3>Exemplo</h3><p>${esc(a.ex)}</p></section><section class="nota"><h3>Guarda isso</h3><ul style="padding-left:20px">${a.r.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>`}
 function aula(){
   const P=planoHoje(), p=P&&P.passos[P.i]; if(!p||p.tipo!=="teoria")return hoje();
-  mostra(`<p class="rot">aula · <span id="relogio" class="relogio"></span></p><h1>${esc(nomeTopico(p.t))}</h1>${Guia.rabisco("aulap")}${htmlAula(p.t)}<div class="acoes"><button class="botao forte" id="li">Li e entendi →</button></div>`);
-  $("#li").onclick=avancar; ligaRelogio(p.min); FX.aoRolar([...tela.querySelectorAll(".nota")]);
+  mostra(`<p class="rot">aula · <span id="relogio" class="relogio"></span></p><h1>${esc(nomeTopico(p.t))}</h1>${lida(p.t)?'<p class="meta">✓ você já leu esta aula no Material de estudo</p>':""}${Guia.rabisco("aulap")}${htmlAula(p.t)}<div class="acoes"><button class="botao forte" id="li">Li e entendi →</button></div>`);
+  $("#li").onclick=()=>{marcaLido(p.t,1);avancar()}; ligaRelogio(p.min); FX.aoRolar([...tela.querySelectorAll(".nota")]);
   Guia.diz(Guia.fala(AULAS[p.t]?"teoria":"semaula",{t:nomeTopico(p.t)}),[],innerWidth<900);
 }
 function anotar(){
@@ -290,7 +290,7 @@ function desempenho(){
   if(LOCAL)$("#pdf").onclick=()=>print();
 }
 
-const ROTAS={hoje,plano,livre,simulado,desempenho,aula,anotar,lei};
+const ROTAS={hoje,plano,livre,simulado,desempenho,aula,anotar,lei,estudo};
 let primeira=true;
 function rota(){const[r,arg]=(location.hash.slice(1)||"hoje").split("/");sessao=null;clearInterval(relogio);if(!primeira)FX.virar();primeira=false;(ROTAS[r]||hoje)(arg);document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+r));scrollTo(0,0)}
 addEventListener("hashchange",rota);
