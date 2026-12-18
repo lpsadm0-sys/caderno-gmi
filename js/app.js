@@ -1,6 +1,6 @@
 // PROVA: troque null pela data quando o edital sair, ex.: new Date(2027,3,11) (mês começa em 0).
 const CHAVE="gmi-v1", PROVA=null, INTERVALOS=[3,7,14,21], DESCANSO=3;
-const vazio=()=>({r:{},log:[],dias:{},contest:{},sim:[],tema:"dia",anim:null,perfil:null,plan:null,anot:{},visto:null});
+const vazio=()=>({r:{},log:[],dias:{},contest:{},sim:[],tema:"dia",anim:null,perfil:null,plan:null,anot:{},visto:null,lei:{}});
 let S=vazio(), semGravar=false;
 try{S=Object.assign(vazio(),JSON.parse(localStorage.getItem(CHAVE)||"{}"))}catch(e){semGravar=true}
 const salvar=()=>{S.em=Date.now();try{localStorage.setItem(CHAVE,JSON.stringify(S))}catch(e){semGravar=true}if(window.Nuvem)Nuvem.mudou()};
@@ -290,9 +290,9 @@ function desempenho(){
   if(LOCAL)$("#pdf").onclick=()=>print();
 }
 
-const ROTAS={hoje,plano,livre,simulado,desempenho,aula,anotar};
+const ROTAS={hoje,plano,livre,simulado,desempenho,aula,anotar,lei};
 let primeira=true;
-function rota(){const r=location.hash.slice(1)||"hoje";sessao=null;clearInterval(relogio);if(!primeira)FX.virar();primeira=false;(ROTAS[r]||hoje)();document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+r));scrollTo(0,0)}
+function rota(){const[r,arg]=(location.hash.slice(1)||"hoje").split("/");sessao=null;clearInterval(relogio);if(!primeira)FX.virar();primeira=false;(ROTAS[r]||hoje)(arg);document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+r));scrollTo(0,0)}
 addEventListener("hashchange",rota);
 document.querySelectorAll("header a").forEach(a=>a.addEventListener("click",()=>{if(a.hash===location.hash)rota()}));
 addEventListener("keydown",e=>{
