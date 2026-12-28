@@ -30,6 +30,8 @@ tempoacabou:["Tempo do bloco acabou. Termina o raciocínio e segue.","Deu o temp
 fechou:["Lição do dia fechada! Amanhã: {t}.","Terminou! Descansa que a memória trabalha. Próxima: {t}.","Mais um dia riscado. Vem aí: {t}."],
 dificil:["Sei que {t} é mais chata pra você. Por isso mesmo, um passo de cada vez.","{t} hoje. Vamos na manha, que dá."],
 fraco:["Fica de olho: {t} ainda tá fraco. Vou puxar mais.","{t} tá pedindo carinho."],
+mapas:["Mapa mental é pra bater o olho e lembrar. Lê em voz alta, que gruda.","Antes da prova, um mapa por dia já faz diferença.","Escolhe a matéria e passa o olho nos pontos-chave."],
+conta:["Aqui ficam o seu nome e os ajustes do caderno."],
 plano:["Esse é o mapa até a prova. Você só precisa olhar o dia de hoje.","Parece muito, mas é um dia por vez.","Marcadinho de feito é a melhor sensação."],
 livre:["Modo bagunça organizada! Só pra testar.","Aqui é treino solto. Vale errar à vontade."],
 simulado:["Simulado: eu fico quietinho durante a prova. Boa!","Faz como se fosse o dia: sem consulta e sem celular."],

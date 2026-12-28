@@ -143,7 +143,7 @@ var Nuvem = (function () {
     o.anot2 = {}; var al2 = L.anot2 || {}, ar2 = R.anot2 || {};
     for (k in ar2) o.anot2[k] = ar2[k];
     for (k in al2) if (!vazioV(al2[k]) && (vazioV(ar2[k]) || !novoR)) o.anot2[k] = al2[k];
-    ["tema", "anim", "perfil", "plan", "plan2", "visto"].forEach(function (c) {
+    ["tema", "anim", "perfil", "plan", "plan2", "visto", "nome"].forEach(function (c) {
       if ((c === "plan" || c === "plan2") && manterPlano) o[c] = L[c];
       else if (vazioV(L[c])) o[c] = vazioV(R[c]) ? L[c] : R[c];
       else if (vazioV(R[c])) o[c] = L[c];
@@ -177,7 +177,7 @@ var Nuvem = (function () {
     try {
       var r = location.hash.slice(1) || "hoje";
       var foco = document.activeElement && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName);
-      if (sessao || foco || el("dialog[open]") || ["hoje", "plano", "desempenho"].indexOf(r) < 0) return;
+      if (sessao || foco || el("dialog[open]") || ["hoje", "plano", "desempenho", "conta"].indexOf(r) < 0) return;
       tema(); movimento(); ROTAS[r]();
     } catch (e) {}
   }
@@ -221,9 +221,10 @@ var Nuvem = (function () {
   /* ---------- botão e painel ---------- */
   function pinta() {
     var b = el("#nuvem"); if (!b || !ativo) return;
-    b.hidden = false;
+    b.hidden = el("#l-nuvem").hidden = false;
     b.textContent = !lerSessao() ? "☁ Entrar" : estado === "indo" ? "☁ Salvando…" : estado === "offline" ? "☁ Sem internet" : estado === "erro" ? "☁ Erro" : "☁ Online";
     b.title = lerSessao() ? "Progresso online" : "Entrar para salvar o progresso online";
+    if (typeof cabecaConta === "function") cabecaConta();
   }
   function painel(html, montar) {
     var d = document.createElement("dialog"); d.className = "nuvem";
@@ -307,7 +308,7 @@ var Nuvem = (function () {
     var b = el("#nuvem"); if (!b) return;
     b.onclick = function () { lerSessao() ? abrirConta() : abrirLogin(); };
     pinta();
-    if (erroLink) avisa("O link do e-mail não funcionou (" + erroLink + "). Peça outro em ☁ Entrar.");
+    if (erroLink) avisa("O link do e-mail não funcionou (" + erroLink + "). Peça outro na aba Conta, em ☁ Entrar.");
     var s = lerSessao();
     if (s && !s.email) comToken(function (t) { return pedir("GET", "/auth/v1/user", null, t); }).then(function (u) { if (u) { var x = lerSessao(); x.id = u.id; x.email = u.email; localStorage.setItem(SESSAO, JSON.stringify(x)); } }).catch(function () {}).then(depois);
     else depois();
@@ -324,5 +325,5 @@ var Nuvem = (function () {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else setTimeout(iniciar, 0);
 
-  return { ativo: ativo, mudou: mudou, substituir: substituir, sincronizar: sincronizar, _mesclar: mesclar, _canon: canon };
+  return { ativo: ativo, email: function () { var s = lerSessao(); return s && s.email || ""; }, mudou: mudou, substituir: substituir, sincronizar: sincronizar, _mesclar: mesclar, _canon: canon };
 })();

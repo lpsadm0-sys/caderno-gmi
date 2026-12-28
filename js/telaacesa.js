@@ -1,6 +1,6 @@
 // Tela acesa: impede o iPad ou o celular de apagar e bloquear a tela sozinho
 // enquanto o caderno está aberto. A tela só bloqueia quando você aperta o botão
-// de bloquear do aparelho, sai do caderno ou desliga a opção no cabeçalho.
+// de bloquear do aparelho, sai do caderno ou desliga a opção na aba Conta.
 // 1) Usa a Screen Wake Lock API (Safari 16.4+, Chrome, Edge).
 // 2) Onde ela não existe ou não funciona (app na tela de início antes do iOS 18.4,
 //    arquivo aberto direto no aparelho, Safari antigo), toca um vídeo preto, mudo e

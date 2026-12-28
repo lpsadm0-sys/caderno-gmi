@@ -1,7 +1,7 @@
 // PROVA: 4 de abril de 2027 (Edital 001/2026). O mês começa em 0.
 // O plano mudou com o edital: dias2, plan2, anot2 e lei2 guardam o progresso novo (dias, plan, anot e lei ficam com o que foi feito antes).
 const CHAVE="gmi-v1", PROVA=new Date(2027,3,4), INTERVALOS=[3,7,14,21], DESCANSO=3;
-const vazio=()=>({r:{},log:[],dias:{},contest:{},sim:[],tema:"dia",anim:null,perfil:null,plan:null,anot:{},visto:null,lei:{},lido:{},dias2:{},plan2:null,anot2:{},lei2:{}});
+const vazio=()=>({r:{},log:[],dias:{},contest:{},sim:[],tema:"dia",anim:null,perfil:null,plan:null,anot:{},visto:null,lei:{},lido:{},dias2:{},plan2:null,anot2:{},lei2:{},nome:""});
 let S=vazio(), semGravar=false;
 try{S=Object.assign(vazio(),JSON.parse(localStorage.getItem(CHAVE)||"{}"))}catch(e){semGravar=true}
 // Matérias que mudaram de nome no edital novo: a marca de aula lida e as matérias difíceis passam para o lugar novo.
@@ -303,9 +303,27 @@ function desempenho(){
   if(LOCAL)$("#pdf").onclick=()=>print();
 }
 
-const ROTAS={hoje,plano,livre,simulado,desempenho,aula,anotar,lei,estudo};
+/* ---------- conta: nome e ajustes (os botões ficam no index.html, fora da #tela, porque a #tela é refeita a cada página) ---------- */
+const emailConta=()=>window.Nuvem&&Nuvem.email?Nuvem.email():"";
+const nomeUsuario=()=>(S.nome||"").trim()||emailConta().split("@")[0];
+function cabecaConta(){
+  const h=$("#c-nome");if(!h)return;
+  const e=emailConta(),n=$("#nome");
+  h.textContent=nomeUsuario()||"Sua conta";
+  $("#c-email").textContent=e?"Conectado como "+e:window.Nuvem&&Nuvem.ativo?"Sem login: o progresso está só neste aparelho":"O progresso fica salvo neste aparelho";
+  if(document.activeElement!==n)n.value=S.nome||"";
+}
+function conta(){
+  Guia.diz(Guia.fala("conta"),[],true);
+  mostra(`<h1 id="c-nome"></h1><p id="c-email" class="c-email"></p>
+  <form id="c-form" class="c-form"><label for="nome">Nome do usuário</label><div><input id="nome" type="text" maxlength="40" autocomplete="name" placeholder="Escreva seu nome"><button class="botao">Salvar nome</button></div><p class="meta" id="c-ok" aria-live="polite"></p></form>`,"");
+  cabecaConta();
+  $("#c-form").onsubmit=e=>{e.preventDefault();S.nome=$("#nome").value.trim().replace(/\s+/g," ").slice(0,40);salvar();$("#nome").blur();cabecaConta();$("#c-ok").textContent=S.nome?"Nome salvo.":"Nome apagado."};
+}
+
+const ROTAS={hoje,plano,livre,simulado,desempenho,aula,anotar,mapas,lei,estudo,conta};
 let primeira=true;
-function rota(){const[r,arg]=(location.hash.slice(1)||"hoje").split("/");sessao=null;clearInterval(relogio);if(!primeira)FX.virar();primeira=false;(ROTAS[r]||hoje)(arg);document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+r));scrollTo(0,0)}
+function rota(){const[r,arg]=(location.hash.slice(1)||"hoje").split("/");sessao=null;clearInterval(relogio);document.body.classList.remove("largo");$("#conta").hidden=r!=="conta";if(!primeira)FX.virar();primeira=false;(ROTAS[r]||hoje)(arg);document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+r));scrollTo(0,0)}
 addEventListener("hashchange",rota);
 document.querySelectorAll("header a").forEach(a=>a.addEventListener("click",()=>{if(a.hash===location.hash)rota()}));
 addEventListener("keydown",e=>{
