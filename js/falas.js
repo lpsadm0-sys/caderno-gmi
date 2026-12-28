@@ -11,7 +11,7 @@ roteiro:["Pronto, roteiro montado. É só seguir o botão azul.","Fechou! Um pas
 retomar:["Você parou no meio. Bora continuar de onde tava?","Sessão aberta aqui te esperando: {t}."],
 rev:["Primeiro a revisão: {n} questões que você já viu. É aqui que a memória gruda.","Aquecimento! {n} pendências antigas pra resolver.","Bora acertar as contas com os erros? São {n}."],
 teoria:["Agora é leitura: {t}. Sem pressa, lê com calma.","Hora da aula: {t}. Se ajudar, lê em voz alta.","Bora entender {t} antes de apanhar das questões.","Dica: depois de ler, fecha o olho e tenta repetir a ideia."],
-semdata:["O edital novo ainda não saiu. Quem começa antes chega na frente.","Prova sem data ainda: hora boa de construir a base.","Sem data marcada, mas cada dia de estudo já conta."],
+semdata:["Quem começa antes chega na frente.","Prova sem data ainda: hora boa de construir a base.","Sem data marcada, mas cada dia de estudo já conta."],
 semaula:["Ainda não escrevi aula desse tópico. Usa teu material ou a lei e volta pra cá depois.","Essa aula chega num próximo lote. Por hoje, lê a fonte e anota o principal."],
 questoes:["Agora vale! Lê o enunciado até o fim.","Bora testar o que acabou de ler.","Sem olhar a aula, hein. Errar aqui é de graça."],
 semquestoes:["Não tem questão nova desse tópico agora. Segue o roteiro."],

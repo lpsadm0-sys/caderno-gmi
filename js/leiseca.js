@@ -1,14 +1,20 @@
 // Lei seca: o texto das leis do edital, artigo por artigo, em dias de cerca de uma hora (#lei e #lei/3).
-// Marca de dia lido em S.lei[i] = [1 ou 0, quando marcou (ms), data]; a nuvem junta pelo mais recente.
+// Marca de dia lido em S.lei2[i] = [1 ou 0, quando marcou (ms), data]; a nuvem junta pelo mais recente.
+// S.lei guarda os dias da divisão anterior: LEISECA.antes[i] lista os dias antigos que cobrem todo o dia novo.
 // Sem recursos novos de CSS ou JS para abrir no Safari 16.
 const LeiSeca=(()=>{
   const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const ROT={a:/^(Art\.?\s*\d[\d.]*\s*[º°o]?(?:-[A-Z]{1,2})?\s*[.\-–—:]?)/,p:/^(§\s*\d+\s*[º°o]?(?:-[A-Z]{1,2})?\s*[.\-–—:]?|Par[aá]grafo [úu]nico\s*[.\-–—:]?)/i,i:/^([IVXLC]+(?:-[A-Z]{1,2})?\s*[-–—])/,l:/^([a-z](?:-[A-Z])?\s*\))/,n:/^(Pena\s*[-–—:])/};
-  const lido=i=>{const m=S.lei&&S.lei[i];return !!(m&&m[0])};
-  const quando=i=>{const m=S.lei&&S.lei[i];return m&&m[2]?m[2].split("-").reverse().slice(0,2).join("/"):""};
+  const marcaDe=i=>{
+    const m=S.lei2&&S.lei2[i];if(m)return m;
+    const a=LEISECA.antes&&LEISECA.antes[i];if(!a||!a.length||!S.lei)return null;
+    const v=a.map(j=>S.lei[j]);return v.every(x=>x&&x[0])?v.sort((x,y)=>y[1]-x[1])[0]:null;
+  };
+  const lido=i=>{const m=marcaDe(i);return !!(m&&m[0])};
+  const quando=i=>{const m=marcaDe(i);return m&&m[2]?m[2].split("-").reverse().slice(0,2).join("/"):""};
   const proximo=()=>{for(let i=0;i<LEISECA.dias.length;i++)if(!lido(i))return i;return -1};
   const nLidos=()=>LEISECA.dias.filter((_,i)=>lido(i)).length;
-  function marca(i,v){S.lei=S.lei||{};S.lei[i]=[v?1:0,Date.now(),iso()];salvar()}
+  function marca(i,v){S.lei2=S.lei2||{};S.lei2[i]=[v?1:0,Date.now(),iso()];salvar()}
   // "Art. 5" -> "5º"; "Art. 121-A" -> "121-A"
   const num=r=>{const m=/(\d[\d.]*)(-[A-Z]{1,2})?/.exec(r)||[];const n=+String(m[1]||"").replace(/\./g,"");return m[1]?(n<10&&!m[2]?n+"º":(m[1]+(m[2]||""))):""};
   function resumo(p){

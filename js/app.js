@@ -1,8 +1,17 @@
-// PROVA: troque null pela data quando o edital sair, ex.: new Date(2027,3,11) (mês começa em 0).
-const CHAVE="gmi-v1", PROVA=null, INTERVALOS=[3,7,14,21], DESCANSO=3;
-const vazio=()=>({r:{},log:[],dias:{},contest:{},sim:[],tema:"dia",anim:null,perfil:null,plan:null,anot:{},visto:null,lei:{},lido:{}});
+// PROVA: 4 de abril de 2027 (Edital 001/2026). O mês começa em 0.
+// O plano mudou com o edital: dias2, plan2, anot2 e lei2 guardam o progresso novo (dias, plan, anot e lei ficam com o que foi feito antes).
+const CHAVE="gmi-v1", PROVA=new Date(2027,3,4), INTERVALOS=[3,7,14,21], DESCANSO=3;
+const vazio=()=>({r:{},log:[],dias:{},contest:{},sim:[],tema:"dia",anim:null,perfil:null,plan:null,anot:{},visto:null,lei:{},lido:{},dias2:{},plan2:null,anot2:{},lei2:{}});
 let S=vazio(), semGravar=false;
 try{S=Object.assign(vazio(),JSON.parse(localStorage.getItem(CHAVE)||"{}"))}catch(e){semGravar=true}
+// Matérias que mudaram de nome no edital novo: a marca de aula lida e as matérias difíceis passam para o lugar novo.
+const MAT_NOVA={"esp-adm":"adm","esp-lpe":"leg","esp-gm":"gua","esp-imp":"imp","esp-ctb":"tra","esp-eca":"eca","esp-seg":"soc","esp-amb":null};
+function migra(){
+  if(!S.lido)S.lido={};
+  for(const a in TROCA)if(S.lido[a]&&!S.lido[TROCA[a]])S.lido[TROCA[a]]=S.lido[a];
+  if(S.perfil&&S.perfil.dificeis)S.perfil.dificeis=[...new Set(S.perfil.dificeis.map(d=>d in MAT_NOVA?MAT_NOVA[d]:d).filter(d=>d&&DISCIPLINAS.some(x=>x.id===d)))];
+}
+migra();
 const salvar=()=>{S.em=Date.now();try{localStorage.setItem(CHAVE,JSON.stringify(S))}catch(e){semGravar=true}if(window.Nuvem)Nuvem.mudou()};
 const $=s=>document.querySelector(s), tela=$("#tela");
 const iso=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -13,7 +22,7 @@ const disc=id=>DISCIPLINAS.find(d=>d.id===id);
 const nomeTopico=t=>{const[d,n]=t.split(":");return disc(d).topicos[n-1]};
 const grupo=q=>disc(q.t.split(":")[0]).grupo;
 const ativas=()=>QUESTOES.filter(q=>!S.contest[q.id]);
-const diaAtual=()=>{let i=0;while(i<PLANO.length-1&&S.dias[i])i++;return i};
+const diaAtual=()=>{let i=0;while(i<PLANO.length-1&&S.dias2[i])i++;return i};
 const faltam=()=>PROVA?Math.max(0,Math.ceil((PROVA-new Date(new Date().setHours(0,0,0,0)))/864e5)):null;
 const txtProva=()=>faltam()===null?"prova ainda sem data":faltam()+" dias até a prova";
 // Questões novas têm prioridade; antiga só volta depois de alguns dias sem aparecer.
@@ -49,7 +58,7 @@ function mostra(html){tela.innerHTML=html;FX.escrever(tela.firstElementChild?.ma
 let sessao=null, seq=0, erros=0, relogio=null;
 const DIAS_SEM=["dom","seg","ter","qua","qui","sex","sáb"];
 const tituloDia=i=>{const p=PLANO[i];return !p?"revisão final":p[0]==="SIMULADO"?"Simulado":p[0]==="REVISAO"?"Revisão":nomeTopico(p[0])};
-const planoHoje=()=>S.plan&&S.plan.dia===diaAtual()&&!S.plan.fim?S.plan:null;
+const planoHoje=()=>S.plan2&&S.plan2.dia===diaAtual()&&!S.plan2.fim?S.plan2:null;
 
 // Tópico com muitas questões novas é dividido entre os dias do plano em que aparece.
 const NOVAS_POR_TOPICO=15;
@@ -67,7 +76,7 @@ function montarPlano(min){
     if(ids.length)passos.push({tipo:"quest",ids,min:m(45)});
   }
   passos.push({tipo:"notas",min:m(10)});
-  S.plan={dia:i,d:iso(),min,passos,i:0,fim:false};salvar();
+  S.plan2={dia:i,d:iso(),min,passos,i:0,fim:false};salvar();
 }
 const nomePasso=p=>p.tipo==="rev"?`Revisar ${p.ids.length} de antes`:p.tipo==="teoria"?"Aula: "+nomeTopico(p.t):p.tipo==="quest"?`Praticar ${p.ids.length} questões`:p.tipo==="simulado"?"Fazer o simulado":"Anotar o que ficou";
 
@@ -92,7 +101,7 @@ function ligaRelogio(min){
   relogio=setInterval(tic,1000);setTimeout(tic,50);
 }
 function fecharDia(){
-  const P=planoHoje(), i=diaAtual(); S.dias[i]=iso(); P.fim=true; salvar();
+  const P=planoHoje(), i=diaAtual(); S.dias2[i]=iso(); P.fim=true; salvar();
   const hojeLog=S.log.filter(l=>l.d===iso()), ok=hojeLog.filter(l=>l.ok).length;
   FX.virar();
   mostra(`<p class="rot">fim da lição ${i+1}</p><h1>Fechou! ✓</h1><p>${hojeLog.length?`Hoje você respondeu ${hojeLog.length} e acertou ${ok}.`:"Hoje foi dia de leitura."} Amanhã é: <strong>${esc(tituloDia(diaAtual()))}</strong>.</p>${Guia.rabisco("semana",{n:faltam()})}<div class="acoes"><a class="botao forte" href="#desempenho">Ver minhas notas</a></div>`);
@@ -117,7 +126,7 @@ function hoje(){
   clearInterval(relogio);
   if(!S.perfil)return perfil();
   const i=diaAtual(), P=planoHoje(), tops=PLANO[i].filter(t=>t.includes(":"));
-  const concluiuHoje=Object.values(S.dias).includes(iso());
+  const concluiuHoje=Object.values(S.dias2).includes(iso());
   const folga=S.perfil.folgas.includes(String(new Date().getDay()));
   const h=new Date().getHours(), oi=Guia.fala(h<12?"manha":h<18?"tarde":"noite");
   const ult=S.log.length?S.log[S.log.length-1].d:null, fora=ult?Math.round((new Date(iso())-new Date(ult))/864e5):0;
@@ -135,13 +144,13 @@ function hoje(){
     msg=P.i===0?`${oi} ${extra} ${Guia.fala("roteiro")}`:p?Guia.fala("retomar",{t:nomePasso(p)}):"Só falta fechar o dia!";
     botoes=[[p?"Bora":"Fechar",seguir]];
   }
-  mostra(`<p class="rot">${txtProva()} · sequência de ${sequencia()} · plano provisório</p>
+  mostra(`<p class="rot">${txtProva()} · sequência de ${sequencia()}</p>
   <div class="data"><div class="dia">${i+1}º</div><div><p class="rot">dia do plano</p><h2 style="margin:0">Lição de hoje</h2></div></div>
   <h1>${esc(tituloDia(i))}</h1>${Guia.rabisco("cutuca")}${corpo}
   <p class="meta" style="margin-top:32px"><button class="chip" id="prefs">Mudar folgas e matérias difíceis</button></p>${semGravar?'<p class="aviso">Este navegador não está salvando o progresso.</p>':""}`);
   tela.querySelectorAll("[data-min]").forEach(b=>b.onclick=()=>{montarPlano(+b.dataset.min);FX.virar();hoje()});
   if($("#seguir"))$("#seguir").onclick=seguir;
-  if($("#refaz"))$("#refaz").onclick=()=>{S.plan=null;salvar();FX.virar();hoje()};
+  if($("#refaz"))$("#refaz").onclick=()=>{S.plan2=null;salvar();FX.virar();hoje()};
   $("#prefs").onclick=()=>{FX.virar();perfil()};
   Guia.diz(msg,botoes,innerWidth<900&&!!P);
 }
@@ -156,8 +165,8 @@ function aula(){
 }
 function anotar(){
   const P=planoHoje(), p=P&&P.passos[P.i]; if(!p||p.tipo!=="notas")return hoje();
-  mostra(`<p class="rot">anotações · <span id="relogio" class="relogio"></span></p><h1>O que ficou hoje?</h1>${Guia.rabisco("notas")}<textarea id="nt" style="height:192px;font:500 24px/32px Mao,cursive" aria-label="Suas anotações">${esc(S.anot[P.dia]||"")}</textarea><div class="acoes"><button class="botao forte" id="fim">Guardar e seguir →</button></div>`);
-  $("#nt").oninput=e=>{S.anot[P.dia]=e.target.value;salvar()};
+  mostra(`<p class="rot">anotações · <span id="relogio" class="relogio"></span></p><h1>O que ficou hoje?</h1>${Guia.rabisco("notas")}<textarea id="nt" style="height:192px;font:500 24px/32px Mao,cursive" aria-label="Suas anotações">${esc(S.anot2[P.dia]||"")}</textarea><div class="acoes"><button class="botao forte" id="fim">Guardar e seguir →</button></div>`);
+  $("#nt").oninput=e=>{S.anot2[P.dia]=e.target.value;salvar()};
   $("#fim").onclick=()=>{P.i++;salvar();clearInterval(relogio);P.passos[P.i]?irPara("hoje"):fecharDia()};
   ligaRelogio(p.min); Guia.diz(Guia.fala("notas"),[],innerWidth<900);
 }
@@ -206,7 +215,7 @@ function responder(certeza){
   else if(seq>=3)Guia.diz(Guia.fala("serie",{n:seq}),[],innerWidth<900);
   else Guia.diz(Guia.fala(!ok?"erro":certeza?"acerto":"chute"),[],innerWidth<900);
   const L="ABCDE", certa=a.ops.findIndex(o=>o.certa);
-  const pedido=`Explique melhor esta questão de concurso (Guarda Municipal de Imperatriz, banca provável Fundação Sousândrade), com palavras simples e exemplos, e confira a fonte.\n\n${q.e}\n\n${a.ops.map((o,i)=>L[i]+") "+o.txt).join("\n")}\n\nGabarito do material: ${L[certa]}. Marquei: ${L[a.sel]}. Fonte: ${q.f}.`;
+  const pedido=`Explique melhor esta questão de concurso (Guarda Municipal de Imperatriz, banca Fundação Sousândrade), com palavras simples e exemplos, e confira a fonte.\n\n${q.e}\n\n${a.ops.map((o,i)=>L[i]+") "+o.txt).join("\n")}\n\nGabarito do material: ${L[certa]}. Marquei: ${L[a.sel]}. Fonte: ${q.f}.`;
   $("#corr").innerHTML=`<div class="carimbo ${ok?"ok":"nao"}">${ok?(certeza?"Acertou!":"Acertou no chute"):(certeza?"Errou com certeza":"Vamos rever")}</div>
   <p class="rot">resposta certa: letra ${L[certa]}${ok&&certeza?"":" · volta para a revisão"}</p>
   <section class="nota"><h3>Por que essa é a resposta</h3><p>${esc(q.base)}</p></section>
@@ -224,14 +233,14 @@ function responder(certeza){
 }
 function fim(){
   const s=sessao; sessao=null; let extra=""; clearInterval(relogio);
-  const chave=s.ok/s.feitas>=.8?"fimotimo":s.ok/s.feitas>=.5?"fimbom":"fimfraco", msg=Guia.fala(chave,{d:s.ok,n:s.feitas});
+  const chave=s.ok/s.feitas>=.8?"fimotimo":s.ok/s.feitas>=.6?"fimbom":"fimfraco", msg=Guia.fala(chave,{d:s.ok,n:s.feitas});
   const P=planoHoje(), noRoteiro=P&&P.passos[P.i]&&["rev","quest","simulado"].includes(P.passos[P.i].tipo)&&(s.modo==="plano"||(s.modo==="simulado"&&P.passos[P.i].tipo==="simulado"));
   if(noRoteiro){P.i++;salvar()}
   if(s.modo==="simulado"){
     let soma=0,max=0; for(const g in s.porGrupo){const[a,t]=s.porGrupo[g];soma+=a/t*GRUPOS[g].pts;max+=GRUPOS[g].pts}
     const nota=Math.round(soma/max*100), rec=Math.max(0,...S.sim.map(x=>x.nota)), min=Math.round((Date.now()-s.inicio)/6e4);
     S.sim.push({d:iso(),t:Date.now(),nota,n:s.feitas,min});salvar();
-    extra=`<div class="dia">${nota}</div><p class="rot">nota estimada de 0 a 100 · ${min} min · ${nota>rec?"novo recorde":"recorde "+rec}</p><div class="regua"><i style="transform:scaleX(${nota/100})"></i><s title="mínimo: 50%"></s></div>
+    extra=`<div class="dia">${nota}</div><p class="rot">nota estimada de 0 a 100 · mínimo 60 · ${min} min · ${nota>rec?"novo recorde":"recorde "+rec}</p><div class="regua"><i style="transform:scaleX(${nota/100})"></i><s title="mínimo: 60%"></s></div>
     <ul class="lista">${Object.entries(s.porGrupo).map(([g,[a,t]])=>`<li><span>${GRUPOS[g].nome}</span><span class="meta">${a} de ${t}</span></li>`).join("")}</ul>`;
   }
   FX.virar();
@@ -245,8 +254,8 @@ function fim(){
 function plano(){
   const atual=diaAtual();
   Guia.diz(Guia.fala("plano"),[],true);
-  mostra(`<h1>Plano até a prova</h1>${Guia.rabisco("plano")}<p class="rot">Provisório: falta informar folgas e matérias difíceis. Dia não concluído não acumula, só empurra a fila.</p><h2>Dias</h2><ul class="lista">${PLANO.map((p,i)=>`<li><span>${i+1}. ${p[0]==="SIMULADO"?"Simulado":p.map(t=>t==="REVISAO"?"Revisão":esc(nomeTopico(t))).join(" · ")}</span><span class="meta">${S.dias[i]?"✓ feito":i===atual?"← hoje":""}</span></li>`).join("")}</ul>
-  <p class="aviso">São ${PLANO.length} dias de plano. ${faltam()===null?"O edital novo ainda não saiu: a prova não tem data.":"Faltam "+faltam()+" dias até a prova."}</p>`);
+  mostra(`<h1>Plano até a prova</h1>${Guia.rabisco("plano")}<p class="rot">Montado pelo Edital 001/2026: cada dia junta um tópico específico com um de Português, Informática, Raciocínio Lógico ou Imperatriz, com revisão toda semana e simulados no fim. Dia não concluído não acumula, só empurra a fila.</p><h2>Dias</h2><ul class="lista">${PLANO.map((p,i)=>`<li><span>${i+1}. ${p[0]==="SIMULADO"?"Simulado":p.map(t=>t==="REVISAO"?"Revisão":esc(nomeTopico(t))).join(" · ")}</span><span class="meta">${S.dias2[i]?"✓ feito":i===atual?"← hoje":""}</span></li>`).join("")}</ul>
+  <p class="aviso">São ${PLANO.length} dias de plano. ${faltam()===null?"A prova não tem data.":"Faltam "+faltam()+" dias até a prova, em 04/04/2027."}</p>`);
 }
 function livre(){
   Guia.diz(Guia.fala("livre"),[],true);
@@ -258,8 +267,8 @@ function montarSimulado(){return Object.keys(GRUPOS).flatMap(g=>{const l=ativas(
 function simulado(){
   const f=montarSimulado();
   Guia.diz(Guia.fala("simulado"),[],true);
-  mostra(`<h1>Simulado</h1>${Guia.rabisco("simulado")}<p>${f.length} questões no formato da prova de 2018: Português 15, Raciocínio Lógico 5, Informática 10 e Específicos 40. Sem correção durante a prova. O mínimo é 50%.</p>
-  <p class="aviso">Formato do edital de 2018. Quando sair o edital novo, os pesos podem mudar.</p><div class="acoes"><button class="botao forte" id="ini">Começar simulado</button></div>`);
+  mostra(`<h1>Simulado</h1>${Guia.rabisco("simulado")}<p>${f.length} questões no formato da prova: Português 15, Informática 10, Raciocínio Lógico 7, Imperatriz 8 e Específicos 40. Sem correção durante a prova. O mínimo é 60%, ou 48 acertos.</p>
+  <p class="aviso">Na prova de verdade são 4 horas para as 80 questões, cada uma valendo 1,25 ponto (Edital 001/2026).</p><div class="acoes"><button class="botao forte" id="ini">Começar simulado</button></div>`);
   $("#ini").onclick=()=>FX.abrirCaderno("Simulado",()=>iniciar(montarSimulado(),"simulado"));
 }
 function desempenho(){
@@ -273,7 +282,7 @@ function desempenho(){
   const cob=new Set(QUESTOES.map(q=>q.t)).size, total=DISCIPLINAS.reduce((a,d)=>a+d.topicos.length,0);
   Guia.diz(Guia.fala(S.log.length?"notasp":"notasvazio"),[],true);
   mostra(`<h1>Cartão-resposta</h1>${Guia.rabisco(S.log.length?"notasp":"notasvazio")}<p class="rot">Relatório de ${new Date().toLocaleDateString("pt-BR")}</p>
-  <div class="numeros" style="margin-top:28px"><div><b>${L.length}</b><span class="meta">respostas</span></div><div><b>${L.length?Math.round(ac/L.length*100):0}%</b><span class="meta">acertos</span></div><div><b>${Object.keys(S.dias).length}</b><span class="meta">dias concluídos</span></div><div><b>${sequencia()}</b><span class="meta">sequência</span></div><div><b>${S.sim.length?Math.max(...S.sim.map(x=>x.nota)):"–"}</b><span class="meta">recorde simulado</span></div></div>
+  <div class="numeros" style="margin-top:28px"><div><b>${L.length}</b><span class="meta">respostas</span></div><div><b>${L.length?Math.round(ac/L.length*100):0}%</b><span class="meta">acertos</span></div><div><b>${Object.keys(S.dias).length+Object.keys(S.dias2).length}</b><span class="meta">dias concluídos</span></div><div><b>${sequencia()}</b><span class="meta">sequência</span></div><div><b>${S.sim.length?Math.max(...S.sim.map(x=>x.nota)):"–"}</b><span class="meta">recorde simulado</span></div></div>
   <h2>Mapa do edital</h2><p class="meta">Cheia: 80% ou mais · metade: 50% ou mais · anel grosso: abaixo de 50% · tracejada: sem questões. Passe o mouse para ver o tópico.</p>
   <div class="gabarito" style="margin-top:20px">${DISCIPLINAS.map(d=>`<div class="fileira"><span>${d.nome}</span><div class="bolas">${d.topicos.map((_,k)=>bola(d,k)).join("")}</div></div>`).join("")}</div>
   <p class="meta" style="margin-top:12px">${cob} de ${total} tópicos têm questões neste lote.</p>
@@ -286,7 +295,7 @@ function desempenho(){
   tela.querySelectorAll(".t").forEach((t,i)=>FX.anima(t,[{opacity:0,transform:"scale(.2)"},{opacity:t.classList.contains("vazio")?.45:1,transform:"scale(1)"}],{delay:400+i*14,easing:"cubic-bezier(.34,1.7,.64,1)"}));
   const bk=$("#bk"), atual=JSON.stringify(S); bk.value=atual;
   $("#cop").onclick=async()=>{try{await navigator.clipboard.writeText(atual);$("#info").textContent="Copiado."}catch(e){bk.select();$("#info").textContent="Selecionei o texto: copie com Ctrl+C."}};
-  $("#imp").onclick=()=>{try{const d=JSON.parse(bk.value);if(!Array.isArray(d.log)||!d.r)throw 0;dialogo("Substituir o progresso atual por este backup?",()=>{S=Object.assign(vazio(),d);salvar();if(window.Nuvem)Nuvem.substituir();desempenho()})}catch(x){dialogo("Esse texto não é um backup válido.")}};
+  $("#imp").onclick=()=>{try{const d=JSON.parse(bk.value);if(!Array.isArray(d.log)||!d.r)throw 0;dialogo("Substituir o progresso atual por este backup?",()=>{S=Object.assign(vazio(),d);migra();salvar();if(window.Nuvem)Nuvem.substituir();desempenho()})}catch(x){dialogo("Esse texto não é um backup válido.")}};
   if(LOCAL)$("#pdf").onclick=()=>print();
 }
 

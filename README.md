@@ -4,10 +4,12 @@ Caderno de estudos para o concurso da Guarda Municipal de Imperatriz (MA). Site 
 
 Abra `index.html` direto no navegador (funciona offline) ou use a versão publicada no GitHub Pages.
 
-- Conteúdo com base no Edital 001/2018 (FSADU) até sair o edital novo: 15 matérias, 77 tópicos com aula e 263 questões de cinco alternativas.
-- Prova de 2018: 70 questões (Português 15, Raciocínio Lógico 5, Informática 10, Específicos 40), mínimo de 50%. O simulado segue esse formato.
-- Pendentes, porque o texto oficial não foi localizado: Lei municipal 1.694/2017 (Guarda de Imperatriz), Código de Posturas e Estatuto dos Servidores de Imperatriz. Esses tópicos têm aula marcada como pendente e ainda não têm questões.
-- Quando sair o edital: em `js/app.js`, troque `PROVA=null` pela data da prova; em `dados/edital.js`, confira matérias, pesos e o plano.
+- Conteúdo pelo **Edital 001/2026** da Guarda Municipal de Imperatriz (FSADU, 28/12/2026): 15 matérias, 112 tópicos com aula e 952 questões de cinco alternativas.
+- Prova em **04/04/2027**: 80 questões de 1,25 ponto (Português 15, Informática 10, Raciocínio Lógico 7, Imperatriz 8, Específicos 40), 4 horas, mínimo de 60% (48 acertos). O simulado segue esse formato.
+- Leis municipais copiadas dos textos oficiais do Município: Lei 1.694/2017 (Guarda), Decreto 086/2025 (Código de Conduta) e Lei 1.593/2015 (Estatuto do Servidor). A Lei Orgânica vem do texto compilado.
+- Fora do caderno: a Enciclopédia dos Municípios Maranhenses, volume 7 (IMESC), que não abriu para consulta. As aulas de Imperatriz usam o IBGE Cidades e as páginas oficiais do Município.
+- Se sair retificação: em `js/app.js`, confira `PROVA`; em `dados/edital.js`, confira matérias, pesos e o plano.
+- Progresso: o plano mudou com o edital, então o avanço do plano novo fica em `dias2`, `plan2`, `anot2` e `lei2`. Respostas, revisões, simulados, notas e aulas lidas continuam as mesmas. A tabela `TROCA`, em `dados/edital.js`, leva a marca de aula lida para os tópicos que mudaram de lugar.
 
 Dados: `dados/edital.js` (DISCIPLINAS, GRUPOS, PLANO), `dados/aulas.js` (AULAS) e `dados/questoes*.js` (Q({...})).
 

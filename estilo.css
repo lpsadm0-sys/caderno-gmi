@@ -74,7 +74,7 @@ p+p{margin-top:32px}
 .numeros{display:flex;gap:40px;flex-wrap:wrap}.numeros b{display:block;font:700 60px/64px Mao,cursive}
 .regua{height:18px;border:2px solid var(--tinta);margin:16px 0;position:relative;border-radius:4px}
 .regua i{position:absolute;inset:0;background:var(--caneta);transform-origin:left}
-.regua s{position:absolute;left:50%;top:-6px;bottom:-6px;border-left:3px solid var(--errado)}
+.regua s{position:absolute;left:60%;top:-6px;bottom:-6px;border-left:3px solid var(--errado)}
 textarea{width:100%;height:128px;background:var(--papel);color:var(--tinta);border:2px dashed var(--fraca);border-radius:8px;padding:8px;font:12px Plex,monospace;margin-top:16px}
 dialog{margin:auto;max-width:min(440px,92vw);background:var(--nota1);color:var(--tinta);border:0;padding:28px;box-shadow:0 20px 50px #0008;transform:rotate(-1deg)}
 dialog::backdrop{background:#0007}
