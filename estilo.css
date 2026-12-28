@@ -264,10 +264,10 @@ span.mm-t{text-decoration:none;cursor:auto}
 
 /* ---------- Conta (nome e ajustes) ---------- */
 nav a[href="#conta"]{background:#e2d3b4}
-#conta[hidden],#conta p[hidden]{display:none}
-#conta p{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin:0;padding:12px 0;border-bottom:1px dashed var(--pauta)}
-#conta p span{flex:1 1 240px;line-height:24px;color:var(--fraca)}
-#conta button{flex:none;min-width:200px;min-height:44px;padding:10px 14px;font:500 13px/20px Plex,monospace;letter-spacing:.05em;text-transform:uppercase;text-align:left;color:var(--tinta);background:var(--papel);border:2px solid var(--tinta);border-radius:10px;cursor:pointer;touch-action:manipulation}
+#ajustes[hidden],#ajustes p[hidden]{display:none}
+#ajustes p{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin:0;padding:12px 0;border-bottom:1px dashed var(--pauta)}
+#ajustes p span{flex:1 1 240px;line-height:24px;color:var(--fraca)}
+#ajustes button{flex:none;min-width:200px;min-height:44px;padding:10px 14px;font:500 13px/20px Plex,monospace;letter-spacing:.05em;text-transform:uppercase;text-align:left;color:var(--tinta);background:var(--papel);border:2px solid var(--tinta);border-radius:10px;cursor:pointer;touch-action:manipulation}
 #c-nome{overflow-wrap:anywhere}
 .c-email{overflow-wrap:anywhere;color:var(--fraca)}
 .c-form{margin-top:32px}
@@ -275,4 +275,6 @@ nav a[href="#conta"]{background:#e2d3b4}
 .c-form div{display:flex;flex-wrap:wrap;gap:12px}
 .c-form input{flex:1 1 220px;min-width:0;box-sizing:border-box;background:var(--papel);color:var(--tinta);border:2px dashed var(--fraca);border-radius:8px;padding:10px;font:18px/1.3 News,system-ui,sans-serif}
 .c-form .meta{margin:0;min-height:32px}
-@media print{#conta{display:none}}
+/* nove abas: um pouco menores na coluna do lado, para caberem na altura da folha */
+@media(min-width:1091px){nav{top:56px;gap:5px}nav a{padding:8px;font-size:19px}.folha-viva{min-height:max(80vh,720px)}}
+@media print{#ajustes{display:none}}

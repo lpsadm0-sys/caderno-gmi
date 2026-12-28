@@ -303,7 +303,7 @@ function desempenho(){
   if(LOCAL)$("#pdf").onclick=()=>print();
 }
 
-/* ---------- conta: nome e ajustes (os botões ficam no index.html, fora da #tela, porque a #tela é refeita a cada página) ---------- */
+/* ---------- conta: nome e ajustes (os botões ficam no index.html, em #ajustes, fora da #tela, porque a #tela é refeita a cada página) ---------- */
 const emailConta=()=>window.Nuvem&&Nuvem.email?Nuvem.email():"";
 const nomeUsuario=()=>(S.nome||"").trim()||emailConta().split("@")[0];
 function cabecaConta(){
@@ -323,7 +323,7 @@ function conta(){
 
 const ROTAS={hoje,plano,livre,simulado,desempenho,aula,anotar,mapas,lei,estudo,conta};
 let primeira=true;
-function rota(){const[r,arg]=(location.hash.slice(1)||"hoje").split("/");sessao=null;clearInterval(relogio);document.body.classList.remove("largo");$("#conta").hidden=r!=="conta";if(!primeira)FX.virar();primeira=false;(ROTAS[r]||hoje)(arg);document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+r));scrollTo(0,0)}
+function rota(){const[r,arg]=(location.hash.slice(1)||"hoje").split("/");sessao=null;clearInterval(relogio);document.body.classList.remove("largo");$("#ajustes").hidden=r!=="conta";if(!primeira)FX.virar();primeira=false;(ROTAS[r]||hoje)(arg);document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+r));scrollTo(0,0)}
 addEventListener("hashchange",rota);
 document.querySelectorAll("header a").forEach(a=>a.addEventListener("click",()=>{if(a.hash===location.hash)rota()}));
 addEventListener("keydown",e=>{
