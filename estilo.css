@@ -31,7 +31,7 @@ p+p{margin-top:32px}
 .dia{font:700 120px/128px Mao,cursive;color:var(--errado);position:relative;padding:0 30px}
 .lista{list-style:none}.lista li{display:flex;gap:14px;justify-content:space-between;align-items:baseline;border-bottom:1px dashed var(--pauta)}
 .caixa{flex:none;width:18px;height:18px;border:2px solid var(--tinta);border-radius:4px;transform:rotate(-3deg);align-self:center}
-.lista li span:nth-child(2){flex:1}
+.lista li span:nth-child(2){flex:1}.lista .hj{white-space:nowrap}
 .botao{position:relative;overflow:hidden;display:inline-block;font:700 24px/1 Mao,cursive;background:var(--papel);color:var(--tinta);border:2px solid var(--tinta);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:12px 24px;cursor:pointer;text-decoration:none;box-shadow:3px 4px 0 var(--tinta);transition:transform .2s var(--mola),box-shadow .2s}
 .botao:hover{transform:translate(-1px,-3px) rotate(-1deg);box-shadow:5px 8px 0 var(--tinta)}
 .botao:active{transform:translate(3px,4px) scale(.96);box-shadow:0 0 0 var(--tinta)}

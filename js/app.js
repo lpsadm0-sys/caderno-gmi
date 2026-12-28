@@ -57,7 +57,9 @@ function mostra(html){tela.innerHTML=html;FX.escrever(tela.firstElementChild?.ma
 /* ---------- telas ---------- */
 let sessao=null, seq=0, erros=0, relogio=null;
 const DIAS_SEM=["dom","seg","ter","qua","qui","sex","sáb"];
-const tituloDia=i=>{const p=PLANO[i];return !p?"revisão final":p[0]==="SIMULADO"?"Simulado":p[0]==="REVISAO"?"Revisão":nomeTopico(p[0])};
+const LEI_DO_TOPICO={eca:"ECA","esp-lom":"Lei Orgânica",tra:"CTB"};
+const nomeNoPlano=t=>{const l=LEI_DO_TOPICO[t.split(":")[0]];return (l?l+": ":"")+nomeTopico(t)};
+const tituloDia=i=>{const p=PLANO[i];return !p?"revisão final":p[0]==="SIMULADO"?"Simulado":p[0]==="REVISAO"?"Revisão":nomeNoPlano(p[0])};
 const planoHoje=()=>S.plan2&&S.plan2.dia===diaAtual()&&!S.plan2.fim?S.plan2:null;
 
 // Tópico com muitas questões novas é dividido entre os dias do plano em que aparece.
@@ -254,7 +256,7 @@ function fim(){
 function plano(){
   const atual=diaAtual();
   Guia.diz(Guia.fala("plano"),[],true);
-  mostra(`<h1>Plano até a prova</h1>${Guia.rabisco("plano")}<p class="rot">Montado pelo Edital 001/2026: cada dia junta um tópico específico com um de Português, Informática, Raciocínio Lógico ou Imperatriz, com revisão toda semana e simulados no fim. Dia não concluído não acumula, só empurra a fila.</p><h2>Dias</h2><ul class="lista">${PLANO.map((p,i)=>`<li><span>${i+1}. ${p[0]==="SIMULADO"?"Simulado":p.map(t=>t==="REVISAO"?"Revisão":esc(nomeTopico(t))).join(" · ")}</span><span class="meta">${S.dias2[i]?"✓ feito":i===atual?"← hoje":""}</span></li>`).join("")}</ul>
+  mostra(`<h1>Plano até a prova</h1>${Guia.rabisco("plano")}<p class="rot">Montado pelo Edital 001/2026: cada dia junta um tópico específico com um de Português, Informática, Raciocínio Lógico ou Imperatriz, com revisão toda semana e simulados no fim. Dia não concluído não acumula, só empurra a fila.</p><h2>Dias</h2><ul class="lista">${PLANO.map((p,i)=>`<li><span>${i+1}. ${p[0]==="SIMULADO"?"Simulado":p.map(t=>t==="REVISAO"?"Revisão":esc(nomeNoPlano(t))).join(" · ")}</span><span class="meta hj">${S.dias2[i]?"✓ feito":i===atual?"← hoje":""}</span></li>`).join("")}</ul>
   <p class="aviso">São ${PLANO.length} dias de plano. ${faltam()===null?"A prova não tem data.":"Faltam "+faltam()+" dias até a prova, em 04/04/2027."}</p>`);
 }
 function livre(){
