@@ -19,6 +19,10 @@ Fontes tipográficas: Nunito, Patrick Hand e JetBrains Mono (licença SIL OFL, e
 
 A aba **Mapas** tem um mapa mental por matéria, feito a partir das aulas do caderno: cada um dos 112 tópicos vira um ramo com o essencial e o ponto-chave, e tocar no nome do tópico abre a aula. Os dados ficam em `dados/mapas.js` e o desenho em `js/mapas.js` (só HTML e CSS, sem biblioteca). `mapas-mentais.pdf` é a versão para imprimir em A4.
 
+## Aulas das duas provas
+
+A marca **2 provas** mostra as aulas que também caem no concurso da Guarda de Marabá, pelos dois editais de 2026. Aparece na aba Material, no plano, no roteiro do dia e no alto da aula. Quando está escrito **2 provas: parte**, só um pedaço da aula cai nas duas, e a aula diz qual. A lista fica em `dados/comum.js`.
+
 ## Conta
 
 A aba **Conta** mostra o nome do usuário (ou o começo do e-mail, enquanto o nome não é escrito) e reúne os ajustes que ficavam no topo: progresso online, tela acesa, animações e dia ou noite. O nome fica no campo `nome` do progresso e vai para a nuvem com o login, sem mudar a tabela.

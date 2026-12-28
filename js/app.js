@@ -143,7 +143,7 @@ function hoje(){
     if(!concluiuHoje)botoes=[[30,"30 min"],[60,"1 h"],[120,"2 h"]].map(([m,r])=>[r,()=>{montarPlano(m);hoje()}]);
   }else{
     const p=P.passos[P.i];
-    corpo=`<h2>Seu roteiro (${P.min} min)</h2><ul class="lista passos">${P.passos.map((x,k)=>`<li class="${k<P.i?"feito":k===P.i?"agora":""}"><i class="caixa${k<P.i?" ok":""}"></i><span>${esc(nomePasso(x))}</span><span class="meta">${x.min} min</span></li>`).join("")}</ul>
+    corpo=`<h2>Seu roteiro (${P.min} min)</h2><ul class="lista passos">${P.passos.map((x,k)=>`<li class="${k<P.i?"feito":k===P.i?"agora":""}"><i class="caixa${k<P.i?" ok":""}"></i><span>${esc(nomePasso(x))}${x.tipo==="teoria"?marca2(x.t):""}</span><span class="meta">${x.min} min</span></li>`).join("")}</ul>
     <div class="acoes"><button class="botao forte" id="seguir">${p?(P.i?"Continuar":"Bora começar")+" ✎":"Fechar o dia ✓"}</button><button class="botao sec" id="refaz">Mudar o tempo</button></div>`;
     msg=P.i===0?`${oi} ${extra} ${Guia.fala("roteiro")}`:p?Guia.fala("retomar",{t:nomePasso(p)}):"Só falta fechar o dia!";
     botoes=[[p?"Bora":"Fechar",seguir]];
@@ -163,7 +163,7 @@ function htmlAula(t){const a=AULAS[t];if(!a)return `<p>${esc(Guia.fala("semaula"
   return a.p.map(([h,x])=>`<h2>${esc(h)}</h2><p>${esc(x)}</p>`).join("")+`<section class="nota verde"><h3>Exemplo</h3><p>${esc(a.ex)}</p></section><section class="nota"><h3>Guarda isso</h3><ul style="padding-left:20px">${a.r.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>`}
 function aula(){
   const P=planoHoje(), p=P&&P.passos[P.i]; if(!p||p.tipo!=="teoria")return hoje();
-  mostra(`<p class="rot">aula · <span id="relogio" class="relogio"></span></p><h1>${esc(nomeTopico(p.t))}</h1>${lida(p.t)?'<p class="meta">✓ você já leu esta aula no Material de estudo</p>':""}${Guia.rabisco("aulap")}${htmlAula(p.t)}<div class="acoes"><button class="botao forte" id="li">Li e entendi →</button></div>`);
+  mostra(`<p class="rot">aula · <span id="relogio" class="relogio"></span></p><h1>${esc(nomeTopico(p.t))}</h1>${aviso2(p.t)}${lida(p.t)?'<p class="meta">✓ você já leu esta aula no Material de estudo</p>':""}${Guia.rabisco("aulap")}${htmlAula(p.t)}<div class="acoes"><button class="botao forte" id="li">Li e entendi →</button></div>`);
   $("#li").onclick=()=>{marcaLido(p.t,1);avancar()}; ligaRelogio(p.min); FX.aoRolar([...tela.querySelectorAll(".nota")]);
   Guia.diz(Guia.fala(AULAS[p.t]?"teoria":"semaula",{t:nomeTopico(p.t)}),[],innerWidth<900);
 }
@@ -258,7 +258,7 @@ function fim(){
 function plano(){
   const atual=diaAtual();
   Guia.diz(Guia.fala("plano"),[],true);
-  mostra(`<h1>Plano até a prova</h1>${Guia.rabisco("plano")}<p class="rot">Montado pelo Edital 001/2026: cada dia junta um tópico específico com um de Português, Informática, Raciocínio Lógico ou Imperatriz, com revisão toda semana e simulados no fim. Dia não concluído não acumula, só empurra a fila.</p><h2>Dias</h2><ul class="lista">${PLANO.map((p,i)=>`<li><span>${i+1}. ${p[0]==="SIMULADO"?"Simulado":p.map(t=>t==="REVISAO"?"Revisão":esc(nomeNoPlano(t))).join(" · ")}</span><span class="meta hj">${S.dias2[i]?"✓ feito":i===atual?"← hoje":""}</span></li>`).join("")}</ul>
+  mostra(`<h1>Plano até a prova</h1>${Guia.rabisco("plano")}<p class="rot">Montado pelo Edital 001/2026: cada dia junta um tópico específico com um de Português, Informática, Raciocínio Lógico ou Imperatriz, com revisão toda semana e simulados no fim. Dia não concluído não acumula, só empurra a fila.</p><h2>Dias</h2><p class="meta">A marca <b class="marcador c2p">2 provas</b> mostra o que também cai em ${COMUM.outra}</p><ul class="lista">${PLANO.map((p,i)=>`<li><span>${i+1}. ${p[0]==="SIMULADO"?"Simulado":p.map(t=>t==="REVISAO"?"Revisão":esc(nomeNoPlano(t))+marca2(t)).join(" · ")}</span><span class="meta hj">${S.dias2[i]?"✓ feito":i===atual?"← hoje":""}</span></li>`).join("")}</ul>
   <p class="aviso">São ${PLANO.length} dias de plano. ${faltam()===null?"A prova não tem data.":"Faltam "+faltam()+" dias até a prova, em 04/04/2027."}</p>`);
 }
 function livre(){

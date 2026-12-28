@@ -278,3 +278,9 @@ nav a[href="#conta"]{background:#e2d3b4}
 /* nove abas: um pouco menores na coluna do lado, para caberem na altura da folha */
 @media(min-width:1091px){nav{top:56px;gap:5px}nav a{padding:8px;font-size:19px}.folha-viva{min-height:max(80vh,720px)}}
 @media print{#ajustes{display:none}}
+
+/* ---------- Aulas que caem nas duas provas (js/comum.js) ---------- */
+.c2p{margin-left:0;display:inline-block;font:500 11px/18px Plex,monospace;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;padding:0 7px;border:1.5px solid var(--marca);border-radius:10px;background:var(--marca);color:var(--tinta);vertical-align:2px;text-decoration:none}
+.c2p.parte{background:none;border-style:dashed;border-color:var(--fraca)}
+.c2p-av{margin-top:8px;font-size:17px;line-height:26px;color:var(--fraca)}
+.c2p-av .c2p{margin-right:4px}
