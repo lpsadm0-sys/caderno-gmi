@@ -173,3 +173,39 @@ nav a[href="#estudo"]{background:#bfe3d0}
 .es-lista .es-n{font:12px/32px Plex,monospace;color:var(--fraca);min-width:2.2em}
 .es-nav{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px}
 .es-nav a{color:inherit}
+
+/* ---------- Bloco de notas à mão livre (js/bloco.js), aberto pelo lápis do canto ---------- */
+html.com-bloco,html.com-bloco body{overflow:hidden}
+#bloco{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--mesa);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#bloco[hidden]{display:none}
+.b-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;padding:8px 10px;background:var(--papel);box-shadow:0 3px 10px #0005;position:relative;z-index:1}
+.b-grupo{display:flex;align-items:center;gap:6px}
+.b-bt{font:700 20px/1 Mao,cursive;min-width:40px;min-height:40px;padding:6px 10px;border:2px solid var(--tinta);border-radius:10px;background:var(--papel);color:var(--tinta);cursor:pointer;touch-action:manipulation}
+.b-bt[aria-pressed=true]{background:var(--caneta);border-color:var(--caneta);color:var(--papel)}
+.b-bt:disabled{opacity:.3;cursor:default}
+.b-cor{width:34px;height:34px;border-radius:50%;background:var(--c);border:3px solid var(--papel);box-shadow:0 0 0 2px var(--fraca);cursor:pointer;touch-action:manipulation;transition:transform .15s}
+.b-cor[aria-pressed=true]{box-shadow:0 0 0 3px var(--tinta);transform:scale(1.15)}
+.b-num{font:500 13px/1 Plex,monospace;color:var(--fraca);white-space:nowrap;min-width:92px;text-align:center}
+.b-area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.b-folha{position:relative;flex:none;touch-action:none;background-color:var(--papel);background-image:linear-gradient(transparent calc(100% - 1px),var(--pauta) 0),linear-gradient(90deg,transparent calc(var(--bm,80px) - 1px),var(--margem) 0,var(--margem) calc(var(--bm,80px) + 1px),transparent 0);background-repeat:repeat,no-repeat;border-radius:4px;box-shadow:0 14px 34px #0008}
+.b-folha canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none}
+.b-aviso{position:absolute;left:50%;bottom:18px;transform:translateX(-50%) rotate(-1deg);width:max-content;max-width:min(520px,90%);background:var(--nota1);color:var(--tinta);font:500 22px/26px Mao,cursive;padding:10px 16px;box-shadow:0 10px 24px #0007;pointer-events:none}
+@media print{#bloco{display:none}}
+
+/* ---------- Riscos em cima do texto (js/riscos.js) ---------- */
+:root{--azul:#2340b8;--grifo:#ffd21f;--fucsia:#ff1f9c;--cana:#7fd321}:root[data-tema=noite]{--azul:#93a6ff;--grifo:#d9b625;--fucsia:#e8359f;--cana:#6cb51f}
+#riscos{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:hidden}
+#riscos path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#riscos .grifo{opacity:.42}
+#r-barra{position:fixed;left:14px;bottom:14px;z-index:14;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 100px);padding:6px;background:var(--papel);border-radius:14px;box-shadow:0 4px 16px #0007;-webkit-user-select:none;user-select:none}
+#r-barra .b-bt{min-height:44px;white-space:nowrap}
+#r-barra .b-bt[data-a=liga]{flex:none}
+.r-mais{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.r-mais[hidden]{display:none}
+.riscando body{padding-bottom:160px}
+.riscando .folha-viva *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.riscando .folha-viva textarea{-webkit-user-select:text;user-select:text}
+.riscando .folha-viva{cursor:crosshair}
+.riscando .folha-viva :disabled{pointer-events:none}
+.risca-dedo .folha-viva,.risca-dedo .folha-viva *,.caneta-perto .folha-viva,.caneta-perto .folha-viva *{touch-action:none}
+@media(max-width:700px){.r-mais{flex-wrap:nowrap;overflow-x:auto;padding:4px;scrollbar-width:none}.r-mais>*{flex:none}}
+@media print{#r-barra{display:none}}

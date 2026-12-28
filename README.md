@@ -29,3 +29,11 @@ Com `js/config.js` vazio, o caderno salva só no aparelho (localStorage). Preenc
 4. Em **Authentication > URL Configuration**: Site URL `https://lpsadm0-sys.github.io/caderno-gmi/` e, em Redirect URLs, adicione `https://lpsadm0-sys.github.io/**`. Assim os links de confirmação e de senha nova voltam para o caderno.
 
 O código da sincronização está em `js/nuvem.js`. Cada conta grava uma linha por caderno na tabela `progresso`, e só o dono lê e grava a própria linha.
+
+## Bloco de notas à mão livre
+
+O lápis do canto abre um bloco pautado em tela cheia para escrever com a caneta ou com o dedo (`js/bloco.js`). Tem 4 cores, 3 espessuras, borracha, desfazer e refazer, limpar a folha e até 30 folhas. Quando o iPad reconhece a caneta, só ela risca e a mão pode encostar na tela; o botão **✋ Dedo** volta a deixar o dedo escrever. O que você escreve fica salvo no aparelho e, com login, vai para a nuvem junto com o progresso (campo `bloco`, sem mudar a tabela). O recado do guia continua aparecendo sozinho; para revê-lo, toque em **💬** no bloco.
+
+## Riscar em cima do texto
+
+O botão **✎ Riscar**, no canto de baixo à esquerda, deixa escrever e grifar em cima do texto de qualquer página (`js/riscos.js`). Tem caneta, marca-texto, borracha, sete cores, desfazer e limpar; com **✋ Dedo**, um dedo risca e dois rolam. Os riscos ficam presos ao parágrafo e são salvos junto com o progresso (campo `riscos`, sem mudar a tabela). A mesma aula mostra os mesmos riscos no plano e no Material. Nas questões eles valem só naquela vez; na página Hoje, só no dia.

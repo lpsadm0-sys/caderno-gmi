@@ -52,7 +52,9 @@ function dialogo(msg,sim){
   const n=d.querySelector("[data-n]"); if(n)n.onclick=()=>d.close();
   d.showModal();
 }
-function mostra(html){tela.innerHTML=html;FX.escrever(tela.firstElementChild?.matches(".pagina")?tela.firstElementChild:tela)}
+// pag: nome da página para os riscos da caneta; "" = tela de passagem, que não guarda riscos.
+const paginaAtual=()=>{const r=location.hash.slice(1)||"hoje";if(r!=="aula")return r.replace("estudo/","").replace(/^anotar$/,"");const P=planoHoje(),p=P&&P.passos[P.i];return p&&p.t||""};
+function mostra(html,pag=paginaAtual()){tela.innerHTML=html;if(window.Riscos)Riscos.pagina(pag);FX.escrever(tela.firstElementChild?.matches(".pagina")?tela.firstElementChild:tela)}
 
 /* ---------- telas ---------- */
 let sessao=null, seq=0, erros=0, relogio=null;
@@ -106,7 +108,7 @@ function fecharDia(){
   const P=planoHoje(), i=diaAtual(); S.dias2[i]=iso(); P.fim=true; salvar();
   const hojeLog=S.log.filter(l=>l.d===iso()), ok=hojeLog.filter(l=>l.ok).length;
   FX.virar();
-  mostra(`<p class="rot">fim da lição ${i+1}</p><h1>Fechou! ✓</h1><p>${hojeLog.length?`Hoje você respondeu ${hojeLog.length} e acertou ${ok}.`:"Hoje foi dia de leitura."} Amanhã é: <strong>${esc(tituloDia(diaAtual()))}</strong>.</p>${Guia.rabisco("semana",{n:faltam()})}<div class="acoes"><a class="botao forte" href="#desempenho">Ver minhas notas</a></div>`);
+  mostra(`<p class="rot">fim da lição ${i+1}</p><h1>Fechou! ✓</h1><p>${hojeLog.length?`Hoje você respondeu ${hojeLog.length} e acertou ${ok}.`:"Hoje foi dia de leitura."} Amanhã é: <strong>${esc(tituloDia(diaAtual()))}</strong>.</p>${Guia.rabisco("semana",{n:faltam()})}<div class="acoes"><a class="botao forte" href="#desempenho">Ver minhas notas</a></div>`,"");
   FX.tinta(innerWidth/2,innerHeight/3,["#2a8a3e","#0e7a6b","#f0b43c","#f08a4b"],70);
   Guia.diz(Guia.fala("fechou",{t:tituloDia(diaAtual())}));
 }
@@ -116,7 +118,7 @@ function perfil(){
   const chips=(k,l)=>`<div class="chips">${l.map(([v,r])=>`<button class="chip${sel[k].has(v)?" on":""}" data-k="${k}" data-v="${v}" aria-pressed="${sel[k].has(v)}">${r}</button>`).join("")}</div>`;
   mostra(`<h1>Antes de começar</h1><h2>Em quais dias você não estuda?</h2>${chips("folgas",DIAS_SEM.map((r,i)=>[String(i),r]))}
   <h2>Quais matérias pesam mais pra você?</h2>${chips("dificeis",DISCIPLINAS.map(d=>[d.id,d.nome]))}
-  <div class="acoes"><button class="botao forte" id="ok">Pronto, bora</button></div>`);
+  <div class="acoes"><button class="botao forte" id="ok">Pronto, bora</button></div>`,"");
   tela.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;sel[k].has(v)?sel[k].delete(v):sel[k].add(v);b.classList.toggle("on");b.setAttribute("aria-pressed",sel[k].has(v))});
   $("#ok").onclick=()=>{S.perfil={folgas:[...sel.folgas],dificeis:[...sel.dificeis]};salvar();irPara("hoje")};
   Guia.diz(Guia.fala("primeiro"),[],innerWidth<900);
@@ -184,7 +186,7 @@ function questao(virando){
   <p class="enunciado">${esc(q.e)}</p>
   <div class="respostas">${ops.map((o,k)=>`<button class="alt" data-k="${k}" aria-pressed="false"><span class="bolha">${"ABCDE"[k]}<svg viewBox="0 0 48 48"><path d="M30 6C18 2 5 11 5 24s10 20 21 19 18-10 17-21S33 6 20 9"/></svg></span><span><span class="txt">${esc(o.txt)}</span></span></button>`).join("")}</div>
   <div class="acoes" id="acoes">${sessao.modo==="simulado"?'<button class="botao forte" data-c="1">Confirmar (1)</button>':'<button class="botao forte" data-c="1">Tenho certeza (1)</button><button class="botao" data-c="0">Chutei (2)</button>'}</div>
-  <div id="corr"></div>`);
+  <div id="corr"></div>`,"");
   tela.querySelectorAll(".alt").forEach(b=>b.onclick=()=>marcar(+b.dataset.k));
   tela.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>responder(b.dataset.c==="1"));
   scrollTo(0,0);
@@ -246,7 +248,7 @@ function fim(){
     <ul class="lista">${Object.entries(s.porGrupo).map(([g,[a,t]])=>`<li><span>${GRUPOS[g].nome}</span><span class="meta">${a} de ${t}</span></li>`).join("")}</ul>`;
   }
   FX.virar();
-  mostra(`<p class="rot">Fim da sessão</p><h1>${s.ok} de ${s.feitas} certas</h1>${extra}<div class="acoes">${noRoteiro?'<button class="botao forte" id="prossegue">Próximo passo →</button>':""}<a class="botao${noRoteiro?" sec":" forte"}" href="#desempenho">Ver notas</a><button class="botao sec" id="volta">Voltar a Hoje</button></div>`);
+  mostra(`<p class="rot">Fim da sessão</p><h1>${s.ok} de ${s.feitas} certas</h1>${extra}<div class="acoes">${noRoteiro?'<button class="botao forte" id="prossegue">Próximo passo →</button>':""}<a class="botao${noRoteiro?" sec":" forte"}" href="#desempenho">Ver notas</a><button class="botao sec" id="volta">Voltar a Hoje</button></div>`,"");
   FX.tinta(innerWidth/2,innerHeight/3,["#2a8a3e","#0e7a6b","#f0b43c","#f08a4b"],60);
   if(noRoteiro)$("#prossegue").onclick=seguir;
   Guia.diz(msg,noRoteiro?[["Próximo passo",seguir]]:[]);
@@ -307,7 +309,7 @@ function rota(){const[r,arg]=(location.hash.slice(1)||"hoje").split("/");sessao=
 addEventListener("hashchange",rota);
 document.querySelectorAll("header a").forEach(a=>a.addEventListener("click",()=>{if(a.hash===location.hash)rota()}));
 addEventListener("keydown",e=>{
-  if(document.querySelector("dialog,.abertura:not(.saindo)")||!sessao||!sessao.atual||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(document.querySelector("dialog,.abertura:not(.saindo)")||(window.Bloco&&Bloco.aberto)||!sessao||!sessao.atual||e.ctrlKey||e.metaKey||e.altKey)return;
   const k="abcde".indexOf(e.key.toLowerCase());
   if(k>=0)marcar(k); else if(e.key==="1")responder(true); else if(e.key==="2"&&sessao.modo!=="simulado")responder(false);
 });
